@@ -10,7 +10,7 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters'),
   JWT_TTL: z.string().default('12h'),
-  ADMIN_EMAIL: z.string().email().default('admin@enterprisebot.dev'),
+  ADMIN_EMAIL: z.email().default('admin@enterprisebot.dev'),
   ADMIN_PASSWORD: z.string().min(8).default('Admin@12345'),
   SHARD_COUNT: z.coerce.number().int().positive().default(1),
   SHARD_INDEX: z.coerce.number().int().nonnegative().default(0),

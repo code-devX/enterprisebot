@@ -33,7 +33,7 @@ const createTeam = z.object({
   stats,
 });
 
-const patchTeam = z.record(z.unknown()).refine((value) => Object.keys(value).length > 0, {
+const patchTeam = z.record(z.string(), z.unknown()).refine((value) => Object.keys(value).length > 0, {
   message: 'Patch must contain at least one field',
 });
 

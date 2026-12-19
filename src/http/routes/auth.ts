@@ -5,7 +5,7 @@ import { route } from '../request.js';
 import { currentUser, requireAuth } from '../middleware/authenticate.js';
 
 const credentials = z.object({
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(8, 'Password must be at least 8 characters'),
 });
 
