@@ -175,6 +175,7 @@ export class ChangeStreamWatcher extends EventEmitter {
       changedPaths: event.operationType === 'delete' ? ['*'] : coveringPaths(changes),
       changes,
       occurredAt: event.clusterTime ? new Date(event.clusterTime.getHighBits() * 1000) : new Date(),
+      detectedAt: new Date(),
     };
 
     this.processed += 1;

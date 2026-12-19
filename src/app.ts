@@ -6,6 +6,7 @@ import { teamRoutes } from './http/routes/teams.js';
 import { subscriptionRoutes } from './http/routes/subscriptions.js';
 import { notificationRoutes } from './http/routes/notifications.js';
 import { adminRoutes } from './http/routes/admin.js';
+import { metricsRoutes } from './http/routes/metrics.js';
 import { errorHandler, notFoundHandler } from './http/middleware/error-handler.js';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public', import.meta.url));
@@ -30,6 +31,7 @@ export function createApp(container: Container): Express {
   app.use('/api/teams', teamRoutes(container));
   app.use('/api/subscriptions', subscriptionRoutes(container));
   app.use('/api/notifications', notificationRoutes(container));
+  app.use('/api/metrics', metricsRoutes(container));
   app.use('/api/admin', adminRoutes(container));
 
   app.use(notFoundHandler);

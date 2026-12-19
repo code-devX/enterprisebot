@@ -78,6 +78,8 @@ export interface NotificationDocument {
   /** Subset of the subscriber's own paths that the change overlapped. */
   matchedPaths: string[];
   changes: FieldChange[];
+  /** When the watcher saw the source event; the origin for latency measurement. */
+  detectedAt: Date;
   readAt: Date | null;
   createdAt: Date;
 }
@@ -99,6 +101,8 @@ export interface NormalizedChange {
   changedPaths: string[];
   changes: FieldChange[];
   occurredAt: Date;
+  /** When the watcher received the event; the origin for latency measurement. */
+  detectedAt: Date;
 }
 
 /** The payload pushed to a subscriber over the socket. */
@@ -113,6 +117,7 @@ export interface NotificationPayload {
   changedPaths: string[];
   matchedPaths: string[];
   changes: FieldChange[];
+  detectedAt: string;
   readAt: string | null;
   createdAt: string;
 }

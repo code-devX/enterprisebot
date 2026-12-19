@@ -11,6 +11,8 @@ export interface HubOptions {
   bufferCapacity: number;
   rateBurst: number;
   rateRefillPerSecond: number;
+  /** Called when a lagging connection has events evicted from its queue. */
+  onDrop?: (userId: string, dropped: number) => void;
 }
 
 interface Connection {
@@ -122,6 +124,7 @@ export class ConnectionHub {
 
     if (connection.buffer.hasLagged) {
       const dropped = connection.buffer.acknowledgeLag();
+      this.options.onDrop?.(connection.userId, dropped);
       connection.socket.emit(EVENTS.resync, {
         reason: 'buffer_overflow',
         dropped,

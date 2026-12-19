@@ -216,7 +216,42 @@ instance and on direct database writes alike.
 
 ---
 
-## 8. Things deliberately left out
+## 8. Measuring it
+
+A real-time system that cannot tell you its own latency is a system you have to trust. I wanted the console to show
+the number, which meant deciding where to measure from and how to summarise it.
+
+**Where from.** The useful figure is detection to arrival: the moment the watcher saw the change event, to the moment
+the browser rendered it. So `detectedAt` is stamped on the normalised change, carried through the notification row,
+and returned in the payload — the client subtracts it from its own clock for the per-event figure, and the server
+records its own detection-to-persisted span for the percentiles.
+
+**How to summarise.** The honest answer for percentiles is to keep every sample and sort, which is `O(n)` memory for
+something that runs forever. Reservoir sampling bounds the memory but gives you an estimate whose error you cannot
+state for the tail, which is the part anyone actually asks about. A t-digest is the right answer at scale and is
+several hundred lines of merging logic.
+
+What this needs is p50, p95 and p99 over an unbounded stream in constant memory, and that is exactly the problem the
+**P-square algorithm** (Jain & Chlamtac, 1985) solves. It keeps five markers per quantile — the minimum, the
+estimate, the maximum and two flanking positions — and on each sample it adjusts marker heights using a piecewise
+parabolic interpolation, nudging each marker towards where it ought to be for the count so far. Five numbers per
+quantile, one pass, no sorting, no sample retention. The first five observations are kept exactly and used to
+initialise the markers. The test asserts the estimates against exactly-computed quantiles over a skewed
+distribution, which is where a bad estimator shows itself.
+
+**Rates.** Totals say nothing about whether the system is busy now. Throughput uses a **sliding window counter**: a
+fixed array of per-second buckets with the second each one was stamped in, so a bucket that has aged out is treated
+as zero rather than being cleared by a sweep. Reading the rate over the last ten seconds is ten array reads, and
+recording an event is one add. The alternative — a timestamp list filtered on read — grows with traffic for a number
+that is thrown away immediately.
+
+Both of these are the same bargain as the bloom filter: give up exactness in a place where exactness buys nothing, in
+exchange for a bound that holds whatever the load does. The one place where I did not take that bargain is delivery
+itself, where the unique index decides.
+
+---
+
+## 9. Things deliberately left out
 
 - **A message broker.** Redis or Kafka between the watcher and the sockets would decouple fan-out from delivery and is
   what I would reach for past a few thousand concurrent connections. It is a second piece of infrastructure to run,
@@ -240,7 +275,7 @@ instance and on direct database writes alike.
 
 ---
 
-## 9. Sources
+## 10. Sources
 
 - MongoDB manual — [Change Streams](https://www.mongodb.com/docs/manual/changeStreams/),
   [Change events](https://www.mongodb.com/docs/manual/reference/change-events/), and
@@ -249,6 +284,8 @@ instance and on direct database writes alike.
 - Kulkarni, Demirbas, Madappa, Avva, Leone — *Logical Physical Clocks and Consistent Snapshots in Globally Distributed
   Databases* (2014), for the hybrid logical clock.
 - Lamping & Veach — *A Fast, Minimal Memory, Consistent Hash Algorithm* (2014), for jump consistent hashing.
+- Jain & Chlamtac — *The P-square Algorithm for Dynamic Calculation of Quantiles and Histograms Without Storing
+  Observations* (1985), for the constant-memory latency percentiles.
 - Kirsch & Mitzenmacher — *Less Hashing, Same Performance: Building a Better Bloom Filter* (2006), for deriving `k`
   hashes from two.
 - AWS Architecture Blog — *Exponential Backoff and Jitter*, for decorrelated jitter over plain exponential backoff.

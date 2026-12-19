@@ -3,6 +3,7 @@ import { BloomFilter } from '../core/bloom-filter.js';
 import { RetryScheduler } from '../core/retry-scheduler.js';
 import { pathsOverlap, type SubscriptionRegistry } from './subscription-registry.js';
 import { ConnectionHub } from './connection-hub.js';
+import type { Metrics } from '../observability/metrics.js';
 import type { FieldChange, NormalizedChange, NotificationDocument, NotificationPayload } from '../domain/types.js';
 import type { Repositories } from '../db/client.js';
 import { createLogger } from '../util/logger.js';
@@ -47,6 +48,7 @@ export class DeliveryEngine {
     private readonly repos: Repositories,
     private readonly registry: SubscriptionRegistry,
     private readonly hub: ConnectionHub,
+    private readonly metrics: Metrics,
   ) {}
 
   get stats(): DeliveryResult & { bloomSaturation: number; pendingRetries: number } {
@@ -87,6 +89,14 @@ export class DeliveryEngine {
       pushed: this.totals.pushed + result.pushed,
       duplicates: this.totals.duplicates + result.duplicates,
     };
+
+    this.metrics.recordFanout({
+      matched: result.matched,
+      persisted: result.persisted,
+      delivered: pushed,
+      duplicates: result.duplicates,
+      elapsedMs: Date.now() - change.detectedAt.getTime(),
+    });
 
     if (this.seen.count > BLOOM_CAPACITY) this.seen.reset();
 
@@ -135,6 +145,7 @@ export class DeliveryEngine {
       matchedPaths,
       // A field-level subscriber sees only the fields they asked about.
       changes: projectChanges(change.changes, matchedPaths),
+      detectedAt: change.detectedAt,
       readAt: null,
       createdAt: new Date(),
     };
@@ -200,6 +211,8 @@ export function toPayload(document: NotificationDocument): NotificationPayload {
     changedPaths: document.changedPaths,
     matchedPaths: document.matchedPaths,
     changes: document.changes,
+    // Rows written before detection timestamps existed fall back to their write time.
+    detectedAt: (document.detectedAt ?? document.createdAt).toISOString(),
     readAt: document.readAt ? document.readAt.toISOString() : null,
     createdAt: document.createdAt.toISOString(),
   };

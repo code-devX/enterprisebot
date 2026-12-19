@@ -3,167 +3,323 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>EnterpriseBot — live team notifications</title>
+    <title>EnterpriseBot — change delivery console</title>
+    <meta
+      name="description"
+      content="Subscribe to MongoDB documents down to the field and receive changes in real time."
+    />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230a1326'/%3E%3Crect x='6' y='8' width='3' height='16' fill='%23ffb340'/%3E%3Crect x='13' y='13' width='13' height='2' fill='%23e7edf8'/%3E%3Crect x='13' y='19' width='8' height='2' fill='%235fd39b'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0C10'/%3E%3Crect x='7' y='7' width='3' height='18' rx='1.5' fill='%236E8BFF'/%3E%3Crect x='14' y='10' width='11' height='2.5' rx='1.25' fill='%23E8EBF0'/%3E%3Crect x='14' y='15' width='7' height='2.5' rx='1.25' fill='%2393A0B4'/%3E%3Crect x='14' y='20' width='9' height='2.5' rx='1.25' fill='%233FB950'/%3E%3C/svg%3E"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400;75..125,500;75..125,600;75..125,700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body data-view="gate">
-    <div class="floodlight" aria-hidden="true"></div>
-
-    <!-- Sign in -->
+    <!-- ============================ Sign in ============================ -->
     <main class="gate" id="gate">
-      <section class="gate__ledger" aria-hidden="true">
-        <p class="gate__kicker">Change ledger</p>
-        <ol class="sample">
-          <li style="--accent: #f9cd05">
-            <span class="sample__team">CSK</span>
-            <code class="path">stats.points</code>
-            <span class="delta"><s>0</s><i>2</i></span>
-          </li>
-          <li style="--accent: #045093">
-            <span class="sample__team">MI</span>
-            <code class="path">stats.position</code>
-            <span class="delta"><s>2</s><i>6</i></span>
-          </li>
-          <li style="--accent: #d1171b">
-            <span class="sample__team">RCB</span>
-            <code class="path">captain</code>
-            <span class="delta"><s>Rajat Patidar</s><i>Virat Kohli</i></span>
-          </li>
-          <li style="--accent: #3a225d">
-            <span class="sample__team">KKR</span>
-            <code class="path">coach</code>
-            <span class="delta"><s>C. Pandit</s><i>A. Nayar</i></span>
-          </li>
-        </ol>
-        <p class="gate__note">
-          Every write to the database is read off the change stream and routed to the people who asked for that
-          exact field.
-        </p>
-      </section>
-
-      <section class="gate__form">
-        <h1 class="wordmark">EnterpriseBot</h1>
-        <p class="gate__lede">
-          Follow an IPL team down to the field. Points, captain, squad — pick what you want to hear about and it
-          arrives the moment it changes.
-        </p>
-
-        <div class="tabs" role="tablist">
-          <button class="tabs__tab is-active" role="tab" data-mode="login" aria-selected="true">Sign in</button>
-          <button class="tabs__tab" role="tab" data-mode="register" aria-selected="false">Create account</button>
+      <section class="gate__brief">
+        <div class="mark">
+          <span class="mark__glyph" aria-hidden="true"></span>
+          <span class="mark__name">EnterpriseBot</span>
         </div>
 
-        <form id="auth-form" novalidate>
-          <label class="field" data-field="displayName" hidden>
-            <span>Your name</span>
-            <input name="displayName" type="text" autocomplete="name" placeholder="Priya Nair" />
-          </label>
-          <label class="field">
-            <span>Email</span>
-            <input name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
-          </label>
-          <label class="field">
-            <span>Password</span>
-            <input name="password" type="password" autocomplete="current-password" required minlength="8" />
-          </label>
-          <p class="form-error" id="auth-error" role="alert" hidden></p>
-          <button class="button button--primary" type="submit" id="auth-submit">Sign in</button>
-        </form>
+        <h1 class="gate__title">Subscribe to a document.<br />Or to one field inside it.</h1>
+        <p class="gate__lede">
+          A change delivery service for MongoDB. Follow an IPL team at whatever granularity you need — the whole
+          document, the <code>stats</code> subtree, or just <code>stats.points</code> — and receive changes as they are
+          written. Anything that happens while you are away is kept and replayed when you return.
+        </p>
 
-        <div class="quickfill">
-          <p>Seeded accounts</p>
-          <button type="button" data-email="rohan@enterprisebot.dev" data-password="Rohan@12345">
-            Rohan Mehta<em>subscriber</em>
-          </button>
-          <button type="button" data-email="priya@enterprisebot.dev" data-password="Priya@12345">
-            Priya Nair<em>subscriber</em>
-          </button>
-          <button type="button" data-email="admin@enterprisebot.dev" data-password="Admin@12345">
-            Tournament admin<em>can edit teams</em>
-          </button>
+        <ol class="pipeline-diagram" aria-label="Delivery pipeline stages">
+          <li>
+            <span class="pipeline-diagram__stage">Change stream</span>
+            <span class="pipeline-diagram__detail">Oplog tailed once per collection, resumable from a checkpoint</span>
+          </li>
+          <li>
+            <span class="pipeline-diagram__stage">Field diff</span>
+            <span class="pipeline-diagram__detail">Update description and pre-image reduced to changed paths</span>
+          </li>
+          <li>
+            <span class="pipeline-diagram__stage">Path trie</span>
+            <span class="pipeline-diagram__detail">Subscribers resolved in time proportional to path depth</span>
+          </li>
+          <li>
+            <span class="pipeline-diagram__stage">Durable log</span>
+            <span class="pipeline-diagram__detail">One row per subscriber, written before any push is attempted</span>
+          </li>
+          <li>
+            <span class="pipeline-diagram__stage">Delivery</span>
+            <span class="pipeline-diagram__detail">Bounded per-connection queue over a WebSocket</span>
+          </li>
+        </ol>
+      </section>
+
+      <section class="gate__panel">
+        <div class="gate__card">
+          <div class="tabs" role="tablist" aria-label="Account">
+            <button class="tabs__tab is-active" role="tab" data-mode="login" aria-selected="true" type="button">
+              Sign in
+            </button>
+            <button class="tabs__tab" role="tab" data-mode="register" aria-selected="false" type="button">
+              Create account
+            </button>
+          </div>
+
+          <form id="auth-form" novalidate autocomplete="on">
+            <label class="field" data-field="displayName" hidden>
+              <span class="field__label">Name</span>
+              <input name="displayName" type="text" autocomplete="name" placeholder="Priya Nair" />
+            </label>
+            <label class="field">
+              <span class="field__label">Email</span>
+              <input name="email" type="email" autocomplete="email" required placeholder="you@company.com" />
+            </label>
+            <label class="field">
+              <span class="field__label">Password</span>
+              <input name="password" type="password" autocomplete="current-password" required minlength="8" />
+              <span class="field__hint" data-hint="register" hidden>At least 8 characters.</span>
+            </label>
+            <p class="notice notice--error" id="auth-error" role="alert" hidden></p>
+            <button class="btn btn--primary btn--block" type="submit" id="auth-submit">Sign in</button>
+          </form>
+
+          <div class="gate__accounts">
+            <p class="gate__accounts-label">Seeded accounts</p>
+            <ul id="demo-accounts">
+              <li>
+                <button type="button" data-email="rohan@enterprisebot.dev" data-password="Rohan@12345">
+                  <span class="avatar" data-initials="RM"></span>
+                  <span class="gate__account-name">Rohan Mehta</span>
+                  <span class="tag">Subscriber</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" data-email="priya@enterprisebot.dev" data-password="Priya@12345">
+                  <span class="avatar" data-initials="PN"></span>
+                  <span class="gate__account-name">Priya Nair</span>
+                  <span class="tag">Subscriber</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" data-email="admin@enterprisebot.dev" data-password="Admin@12345">
+                  <span class="avatar avatar--admin" data-initials="TA"></span>
+                  <span class="gate__account-name">Tournament Administrator</span>
+                  <span class="tag tag--admin">Writes</span>
+                </button>
+              </li>
+            </ul>
+          </div>
         </div>
       </section>
     </main>
 
-    <!-- Console -->
+    <!-- ============================ Console ============================ -->
     <div class="console" id="console" hidden>
       <header class="topbar">
-        <h1 class="wordmark wordmark--small">EnterpriseBot</h1>
-        <div class="status" id="status" data-state="offline">
-          <span class="status__dot"></span>
-          <span class="status__label">Connecting</span>
+        <div class="mark mark--compact">
+          <span class="mark__glyph" aria-hidden="true"></span>
+          <span class="mark__name">EnterpriseBot</span>
         </div>
+        <span class="topbar__crumb">Change delivery console</span>
+
         <div class="topbar__spacer"></div>
-        <p class="unread" id="unread" hidden><span id="unread-count">0</span> unread</p>
-        <button class="button button--ghost" id="mark-all" type="button">Mark all read</button>
-        <p class="whoami"><span id="whoami-name"></span><em id="whoami-role"></em></p>
-        <button class="button button--ghost" id="sign-out" type="button">Sign out</button>
+
+        <div class="conn" id="conn" data-state="connecting" title="Transport state">
+          <span class="conn__dot"></span>
+          <span class="conn__label">Connecting</span>
+          <span class="conn__latency" id="conn-latency" hidden></span>
+        </div>
+
+        <button class="btn btn--ghost btn--icon" id="open-palette" type="button" title="Command palette">
+          <span class="kbd">⌘K</span>
+        </button>
+
+        <div class="identity">
+          <span class="avatar" id="identity-avatar" data-initials=""></span>
+          <span class="identity__text">
+            <span class="identity__name" id="identity-name"></span>
+            <span class="identity__role" id="identity-role"></span>
+          </span>
+        </div>
+        <button class="btn btn--ghost" id="sign-out" type="button">Sign out</button>
       </header>
 
-      <div class="layout">
-        <section class="panel panel--teams" aria-labelledby="teams-heading">
-          <div class="panel__head">
-            <h2 id="teams-heading">Teams</h2>
-            <p class="panel__hint">Choose a team, then narrow it to the fields you care about.</p>
+      <div class="grid">
+        <!-- ---------------- Subscriptions ---------------- -->
+        <section class="col col--left" aria-labelledby="subs-heading">
+          <div class="col__head">
+            <h2 id="subs-heading">Subscriptions</h2>
+            <span class="counter" id="subs-counter">0</span>
           </div>
+          <p class="col__hint">
+            Follow a team, then open it to choose exactly which fields should reach you.
+          </p>
           <ul class="teams" id="teams"></ul>
         </section>
 
-        <section class="panel panel--feed" aria-labelledby="feed-heading">
-          <div class="panel__head">
-            <h2 id="feed-heading">Change ledger</h2>
-            <p class="panel__hint" id="feed-hint">Waiting for the first change.</p>
+        <!-- ---------------- Event stream ---------------- -->
+        <section class="col col--center" aria-labelledby="feed-heading">
+          <div class="col__head">
+            <h2 id="feed-heading">Event stream</h2>
+            <div class="segmented" role="group" aria-label="Filter events">
+              <button class="segmented__item is-active" data-filter="all" type="button">All</button>
+              <button class="segmented__item" data-filter="unread" type="button">Unread</button>
+            </div>
+            <button class="btn btn--ghost btn--sm" id="mark-all" type="button">Mark all read</button>
           </div>
-          <ol class="feed" id="feed" aria-live="polite"></ol>
-          <p class="empty" id="feed-empty">
-            Nothing yet. Subscribe to a team, then have an administrator change it — or run
-            <code class="path">npm run simulate</code>.
-          </p>
+          <p class="col__hint" id="feed-hint">Waiting for the first change.</p>
+
+          <ol class="feed" id="feed" aria-live="polite" aria-relevant="additions"></ol>
+
+          <div class="empty" id="feed-empty">
+            <p class="empty__title">No changes recorded yet</p>
+            <p class="empty__body">
+              Follow a team on the left, then have an administrator edit it. Nothing you have not subscribed to will
+              appear here.
+            </p>
+            <p class="empty__body empty__body--mono">npm run simulate</p>
+          </div>
+        </section>
+
+        <!-- ---------------- Right rail ---------------- -->
+        <section class="col col--right" aria-labelledby="rail-heading">
+          <div class="col__head">
+            <h2 id="rail-heading">Pipeline</h2>
+            <div class="segmented" role="group" aria-label="Right panel" id="rail-tabs">
+              <button class="segmented__item is-active" data-rail="pipeline" type="button">Pipeline</button>
+              <button class="segmented__item" data-rail="control" type="button" id="rail-control-tab" hidden>
+                Control
+              </button>
+            </div>
+          </div>
+
+          <!-- Pipeline -->
+          <div class="rail" id="rail-pipeline">
+            <section class="metrics">
+              <h3 class="metrics__title">Throughput</h3>
+              <dl class="metrics__grid">
+                <div><dt>Events in</dt><dd id="m-ingest">—</dd></div>
+                <div><dt>Delivered</dt><dd id="m-delivered">—</dd></div>
+                <div><dt>In / sec</dt><dd id="m-ingest-rate">—</dd></div>
+                <div><dt>Out / sec</dt><dd id="m-deliver-rate">—</dd></div>
+              </dl>
+            </section>
+
+            <section class="metrics">
+              <h3 class="metrics__title">Pipeline latency</h3>
+              <dl class="metrics__grid">
+                <div><dt>p50</dt><dd id="m-p50">—</dd></div>
+                <div><dt>p95</dt><dd id="m-p95">—</dd></div>
+                <div><dt>p99</dt><dd id="m-p99">—</dd></div>
+                <div><dt>Max</dt><dd id="m-max">—</dd></div>
+              </dl>
+              <p class="metrics__note">Detection of the change to hand-off at the transport.</p>
+            </section>
+
+            <section class="metrics">
+              <h3 class="metrics__title">Fan-out</h3>
+              <dl class="metrics__rows">
+                <div><dt>Subscribers matched</dt><dd id="m-matched">—</dd></div>
+                <div><dt>Rows persisted</dt><dd id="m-persisted">—</dd></div>
+                <div><dt>Duplicates suppressed</dt><dd id="m-dupes">—</dd></div>
+                <div><dt>Dropped to lagging clients</dt><dd id="m-dropped">—</dd></div>
+              </dl>
+            </section>
+
+            <section class="metrics">
+              <h3 class="metrics__title">Routing table</h3>
+              <dl class="metrics__rows">
+                <div><dt>Teams indexed</dt><dd id="m-teams">—</dd></div>
+                <div><dt>Subscribers</dt><dd id="m-subscribers">—</dd></div>
+                <div><dt>Path entries</dt><dd id="m-paths">—</dd></div>
+                <div><dt>Stream updates applied</dt><dd id="m-applied">—</dd></div>
+              </dl>
+            </section>
+
+            <section class="metrics">
+              <h3 class="metrics__title">Change stream</h3>
+              <dl class="metrics__rows">
+                <div><dt>State</dt><dd id="m-state">—</dd></div>
+                <div><dt>Events processed</dt><dd id="m-processed">—</dd></div>
+                <div><dt>Skipped by shard</dt><dd id="m-skipped">—</dd></div>
+                <div><dt>Logical clock</dt><dd class="mono" id="m-clock">—</dd></div>
+                <div><dt>Shard</dt><dd id="m-shard">—</dd></div>
+                <div><dt>Live sockets</dt><dd id="m-sockets">—</dd></div>
+              </dl>
+            </section>
+          </div>
+
+          <!-- Control -->
+          <div class="rail" id="rail-control" hidden>
+            <section class="metrics">
+              <h3 class="metrics__title">Write a field</h3>
+              <p class="metrics__note">
+                Applied with <code>$set</code> on the exact path, so only this field counts as changed.
+              </p>
+              <form id="admin-form" class="control-form">
+                <label class="field">
+                  <span class="field__label">Team</span>
+                  <select name="team" id="admin-team" required></select>
+                </label>
+                <label class="field">
+                  <span class="field__label">Field path</span>
+                  <input
+                    name="path"
+                    id="admin-path"
+                    list="admin-paths"
+                    required
+                    placeholder="stats.points"
+                    spellcheck="false"
+                  />
+                  <datalist id="admin-paths"></datalist>
+                </label>
+                <label class="field">
+                  <span class="field__label">New value</span>
+                  <input name="value" id="admin-value" required placeholder="6" spellcheck="false" />
+                  <span class="field__hint">Numbers, true/false and JSON are parsed; anything else is text.</span>
+                </label>
+                <p class="notice notice--error" id="admin-error" role="alert" hidden></p>
+                <button class="btn btn--primary btn--block" type="submit">Save change</button>
+              </form>
+            </section>
+
+            <section class="metrics">
+              <h3 class="metrics__title">Match result</h3>
+              <p class="metrics__note">Advances played, won or lost, points and net run rate in one update.</p>
+              <div class="control-actions">
+                <button class="btn btn--ghost" type="button" data-outcome="win">Record a win</button>
+                <button class="btn btn--ghost" type="button" data-outcome="loss">Record a loss</button>
+              </div>
+            </section>
+          </div>
         </section>
       </div>
-
-      <section class="admin" id="admin" hidden aria-labelledby="admin-heading">
-        <div class="panel__head">
-          <h2 id="admin-heading">Edit a team</h2>
-          <p class="panel__hint">Writes go straight to MongoDB. Only the fields you name here count as changed.</p>
-        </div>
-        <form class="admin__form" id="admin-form">
-          <label class="field">
-            <span>Team</span>
-            <select name="team" id="admin-team" required></select>
-          </label>
-          <label class="field">
-            <span>Field path</span>
-            <input name="path" id="admin-path" list="admin-paths" required placeholder="stats.points" />
-            <datalist id="admin-paths"></datalist>
-          </label>
-          <label class="field">
-            <span>New value</span>
-            <input name="value" id="admin-value" required placeholder="4" />
-          </label>
-          <button class="button button--primary" type="submit">Save change</button>
-        </form>
-        <div class="admin__shortcuts">
-          <button class="button button--ghost" type="button" data-outcome="win">Record a win</button>
-          <button class="button button--ghost" type="button" data-outcome="loss">Record a loss</button>
-          <p class="form-error" id="admin-error" role="alert" hidden></p>
-        </div>
-      </section>
     </div>
 
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <!-- ============================ Overlays ============================ -->
+    <div class="palette" id="palette" hidden>
+      <div class="palette__scrim" data-close-palette></div>
+      <div class="palette__box" role="dialog" aria-modal="true" aria-label="Command palette">
+        <input
+          id="palette-input"
+          type="text"
+          placeholder="Search teams and commands"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <ul id="palette-results"></ul>
+      </div>
+    </div>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
 
     <script src="/socket.io/socket.io.js"></script>
-    <script src="/app.js" type="module"></script>
+    <script type="module" src="/js/main.js"></script>
   </body>
 </html>
